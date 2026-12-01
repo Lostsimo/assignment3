@@ -1,0 +1,15 @@
+Assignment 2 - Task 4: New design
+
+1. Main changes in the new UML diagram
+- Add SimulationView interface (implemented by CarView) with updateVehicle, refresh, getAreaWidth, and getAreaHeight. SimulationEngine uses SimulationView while CarView calls CarController, removing the two-way loop between CarController and CarView.
+- Split out SimulationEngine from CarController to handle the timer, stepping vehicles, and wall checks.
+- Add Vehicle (extending Movable) and TurboCapable interfaces so CarController does not need instanceof Saab95 checks. CarApplication registers turbo cars with addTurboVehicle(TurboCapable), so the controller never has to check which type a vehicle is.
+- SimulationView also gets addVehicle(model), so a new car's picture is added through the view instead of by reaching into DrawPanel.
+- Keep DrawPanel separate and pair sprite data in DrawPanel.VehicleSprite, accessed through CarView rather than directly from outside.
+- No code is implemented for this task, as it only asks for a new design and motivation.
+
+2. Why this is an improvement
+- Better Separation of Concerns and Single Responsibility Principle: UI commands, simulation ticks/wall bounds, window controls, and sprite drawing are separated so each class has fewer reasons to change.
+- Lower coupling and no circular reference between CarController and CarView.
+- Follows Law of Demeter by avoiding chains like frame.drawPanel.moveit(...) and frame.drawPanel.getWidth().
+- Better Dependency Inversion and Open/Closed support: depending on Vehicle, TurboCapable, and SimulationView makes it easier to add turbo cars or change the view without changing CarController or SimulationEngine.

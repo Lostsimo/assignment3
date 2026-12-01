@@ -1,0 +1,39 @@
+Assignment 2 - Task 3: Responsibilities
+
+1. Responsibilities and reasons to change
+Car (abstract):
+- Keeps shared car fields (nrDoors, enginePower, currentSpeed, color, modelName, x, y, direction), checks [0,1] values in gas and brake, keeps speed inside [0, enginePower], and handles move, turnLeft, and turnRight.
+- Reasons to change: shared car rules, speed limits, position/direction fields, or movement logic.
+
+Volvo240:
+- Sets Volvo values (4 doors, 100 power, black, "Volvo240") and uses trimFactor = 1.25 in speedFactor().
+- Reasons to change: Volvo properties or speed factor.
+
+Saab95:
+- Sets Saab values (2 doors, 125 power, red, "Saab95"), manages turboOn, and applies 1.3x multiplier when turbo is on in speedFactor().
+- Reasons to change: Saab properties or turbo behavior.
+
+Movable:
+- Interface with move(), turnLeft(), and turnRight().
+- Reasons to change: basic movement methods.
+
+CarController and TimerListener:
+- Handles button actions (gas, brake, turboOn/Off, turnLeft/Right, startAllCars, stopAllCars), runs the timer, moves cars each tick, checks wall hits (checkWalls, maxX, maxY), stops/turns/starts cars at walls, and calls frame.drawPanel.moveit(...) and repaint().
+- Reasons to change: UI actions, timer interval, wall collision behavior, or DrawPanel methods. This class has too many mixed responsibilities, so it breaks the Single Responsibility Principle and Separation of Concerns: it has several unrelated reasons to change.
+
+CarView:
+- Builds the JFrame, spinner, buttons, and layout, keeps a CarController reference, and connects button listeners.
+- Reasons to change: window layout, buttons, or controls.
+
+DrawPanel:
+- Loads images from pics/<modelName>.jpg, stores carImages and carPoints, updates positions in moveit(), and paints cars in paintComponent().
+- Reasons to change: image files/paths, car image size, or painting code.
+
+CarApplication:
+- Creates CarController, Volvo240, Saab95, and CarView, adds cars, and starts the timer.
+- Reasons to change: initial cars/positions or startup setup.
+
+2. Classes to split or keep separate
+- Split CarController: separate UI button handling (CarController) from the timer loop and wall-boundary checks (SimulationEngine).
+- Keep CarView and DrawPanel separate, and hide DrawPanel behind view methods instead of accessing frame.drawPanel directly from outside. Fusing them would put too much UI and drawing code into one class.
+- Keep Volvo240 and Saab95 separate. Fusing them would mix different vehicle models into one class.
