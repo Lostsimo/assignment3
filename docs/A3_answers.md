@@ -17,7 +17,39 @@ We implemented the design from Assignment 2 Task 4 (in `task4/`), with a few cha
 
 ## Task 2: Model-View-Controller
 
-TODO
+Deviations from MVC in the original user interface:
+
+1. **There was no model class.** The list of cars lived in `CarController`, so the controller held the model's data.
+2. **The controller was not thin.** The `TimerListener` inside `CarController` moved the cars every tick, which is domain logic.
+3. **The controller told the view what to draw.** `frame.drawPanel.moveit(...)` and `frame.drawPanel.repaint()`: the controller depends on the view and reaches through it (Law of Demeter).
+4. **The view was not dumb.** `CarView` built all the buttons, kept `gasAmount` and had a reference to the controller, so the view depended on the controller. A view should only show the model.
+5. **The view kept a copy of the model.** `DrawPanel` had its own list of points, in the same order as the cars. The same information was in two places.
+6. **The application was mixed into the others.** `CarApplication` reached into `cc.cars`, `cc.frame` and `cc.frame.drawPanel`.
+
+Smarter, dumber, thinner:
+
+- The **model** should be smarter: the cars should live in it, and moving and walls are its job.
+- The **view** should be dumber: no buttons, no controller reference, just draw the cars.
+- The **controller** should be thinner: only turn button presses into calls on the model.
+
+What our A2 design (and Task 1) fixed and what it did not:
+
+- **Fixed:**
+  - Point 1: the cars now live in `CarModel`.
+  - Point 2: the timer step and walls moved out of the controller.
+  - Point 3: the controller no longer knows the view; the model updates it through the `SimulationView` interface.
+  - Point 5: `DrawPanel` draws from the cars and keeps no copy of the positions.
+- **Not fixed:**
+  - Point 4: the buttons and `gasAmount` are still in `CarView`, and `CarView` still has a reference to the controller. So the view is not dumb, and it depends on the controller.
+  - The view is also more than one thing: the window, the buttons and the drawing are all in `CarView`.
+  - Everything is still in one package, so nothing stops the model from depending on the view.
+
+New design (see `task2_mvc_design.png`):
+
+- **model** (package `model`): `Car`, `Volvo240`, `Saab95`, `Movable`, `TurboCapable`, `CarModel` and the `SimulationView` interface. The interface belongs to the model, because the model is the one calling it. The model does not import anything from `view` or `controller`.
+- **view** (package `view`): `DrawPanel`. It implements `SimulationView` and draws the cars it gets. It knows nothing about the controller.
+- **controller** (package `controller`): `CarController`. It becomes the panel with the spinner and the buttons (moved out of `CarView`), and each button only calls one method on `CarModel`.
+- **application:** `CarApplication` creates the model, the view and the controller, connects them, puts them in a `JFrame` and starts the `Timer`. `CarView` is not needed any more. Nothing depends on the application.
 
 ## Task 3: More design patterns
 
