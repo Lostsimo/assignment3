@@ -29,15 +29,11 @@ public class CarController {
      */
     private class TimerListener implements ActionListener {
         public void actionPerformed(ActionEvent e) {
-            for (int i = 0; i < cars.size(); i++) {
-                Car car = cars.get(i);
+            for (Car car : cars) {
                 car.move();
                 checkWalls(car);
-                int x = (int) Math.round(car.getX());
-                // flip y, otherwise "up" goes down on the screen
-                int y = maxY() - (int) Math.round(car.getY());
-                frame.drawPanel.moveit(i, x, y);
             }
+            frame.drawPanel.setCars(cars);
             // repaint() calls the paintComponent method of the panel
             frame.drawPanel.repaint();
         }

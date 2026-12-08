@@ -2,6 +2,7 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.List;
 import javax.imageio.ImageIO;
 import javax.swing.*;
 
@@ -11,28 +12,11 @@ public class DrawPanel extends JPanel {
     static final int CAR_WIDTH = 100;
     static final int CAR_HEIGHT = 60;
 
-    // One image and one position for each car, in the same order as the cars
-    ArrayList<BufferedImage> carImages = new ArrayList<>();
-    ArrayList<Point> carPoints = new ArrayList<>();
+    private List<Car> cars = new ArrayList<>();
 
-    void addCar(Car car) {
-        BufferedImage image = null;
-        // Print an error message in case file is not found with a try/catch block
-        try {
-            // You can remove the "pics" part if running outside of IntelliJ and
-            // everything is in the same folder.
-            image = ImageIO.read(DrawPanel.class.getResourceAsStream("pics/" + car.getModelName() + ".jpg"));
-        } catch (IOException ex) {
-            ex.printStackTrace();
-        }
-        carImages.add(image);
-        carPoints.add(new Point());
-    }
-
-    void moveit(int index, int x, int y) {
-        carPoints.get(index).x = x;
-        carPoints.get(index).y = y;
-    }
+    // images that are already loaded, so each picture is only read once
+    private final ArrayList<String> imageNames = new ArrayList<>();
+    private final ArrayList<BufferedImage> images = new ArrayList<>();
 
     // Initializes the panel
     public DrawPanel(int x, int y) {
@@ -41,13 +25,36 @@ public class DrawPanel extends JPanel {
         this.setBackground(Color.green);
     }
 
+    void setCars(List<Car> cars) {
+        this.cars = cars;
+    }
+
+    private BufferedImage getImage(String modelName) {
+        int index = imageNames.indexOf(modelName);
+        if (index != -1) {
+            return images.get(index);
+        }
+        BufferedImage image = null;
+        // Print an error message in case file is not found with a try/catch block
+        try {
+            image = ImageIO.read(DrawPanel.class.getResourceAsStream("pics/" + modelName + ".jpg"));
+        } catch (IOException ex) {
+            ex.printStackTrace();
+        }
+        imageNames.add(modelName);
+        images.add(image);
+        return image;
+    }
+
     // This method is called each time the panel updates/refreshes/repaints itself
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        for (int i = 0; i < carImages.size(); i++) {
-            Point point = carPoints.get(i);
-            g.drawImage(carImages.get(i), point.x, point.y, null); // see javadoc for more info on the parameters
+        for (Car car : cars) {
+            int x = (int) Math.round(car.getX());
+            // flip y, otherwise "up" goes down on the screen
+            int y = getHeight() - CAR_HEIGHT - (int) Math.round(car.getY());
+            g.drawImage(getImage(car.getModelName()), x, y, null); // see javadoc for more info on the parameters
         }
     }
 }
