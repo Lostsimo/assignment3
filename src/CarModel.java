@@ -3,6 +3,7 @@ import java.util.List;
 
 public class CarModel {
     private final List<Car> cars = new ArrayList<>();
+    private SimulationView view;
 
     // the largest x and y a car can have before it hits a wall
     private final int maxX;
@@ -13,12 +14,19 @@ public class CarModel {
         this.maxY = maxY;
     }
 
-    public List<Car> getCars() {
-        return cars;
+    public void setView(SimulationView view) {
+        this.view = view;
+    }
+
+    private void updateView() {
+        if (view != null) {
+            view.updateCars(new ArrayList<>(cars));
+        }
     }
 
     public void addCar(Car car) {
         cars.add(car);
+        updateView();
     }
 
     // called once every timer tick
@@ -27,6 +35,7 @@ public class CarModel {
             car.move();
             checkWalls(car);
         }
+        updateView();
     }
 
     // stop, turn around and start again if the car is outside the world
